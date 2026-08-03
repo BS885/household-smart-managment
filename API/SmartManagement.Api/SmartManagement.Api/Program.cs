@@ -11,54 +11,59 @@ using SmartManagement.Service;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Amazon.S3;
 using SmartManagement.Service.services;
 using SmartManagement.Core.Security;
 using Microsoft.AspNetCore.Authorization;
-using Amazon.Runtime;
-using Amazon;
-using Amazon.Textract;
+using Resend;
+
+// AWS integration is currently disabled for local testing.
+// using Amazon.S3;
+// using Amazon.Runtime;
+// using Amazon;
+// using Amazon.Textract;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var awsOptions = builder.Configuration.GetSection("AWS");
-string region = awsOptions["Region"] ?? "us-east-1";
-string accessKeyId = awsOptions["AccessKey"];
-string secretAccessKey = awsOptions["SecretKey"];
+// AWS setup is temporarily commented out to allow the app to run without AWS credentials.
+// var awsOptions = builder.Configuration.GetSection("AWS");
+// string region = awsOptions["Region"] ?? "us-east-1";
+// string accessKeyId = awsOptions["AccessKey"];
+// string secretAccessKey = awsOptions["SecretKey"];
+//
+// if (string.IsNullOrEmpty(accessKeyId) || string.IsNullOrEmpty(secretAccessKey))
+// {
+//     throw new InvalidOperationException("AWS credentials are missing from appsettings.json.");
+// }
+//
+// builder.Services.AddSingleton<IAmazonS3>(sp =>
+// {
+//     var config = new AmazonS3Config
+//     {
+//         RegionEndpoint = RegionEndpoint.GetBySystemName(region)
+//     };
+//
+//     var credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
+//     return new AmazonS3Client(credentials, config);
+// });
+//
+// builder.Services.AddSingleton<IAmazonTextract>(sp =>
+// {
+//     var config = new AmazonTextractConfig
+//     {
+//         RegionEndpoint = RegionEndpoint.GetBySystemName(region)
+//     };
+//
+//     var credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
+//     return new AmazonTextractClient(credentials, config);
+// });
 
-if (string.IsNullOrEmpty(accessKeyId) || string.IsNullOrEmpty(secretAccessKey))
-{
-    throw new InvalidOperationException("AWS credentials are missing from appsettings.json.");
-}
-
-builder.Services.AddSingleton<IAmazonS3>(sp =>
-{
-    var config = new AmazonS3Config
-    {
-        RegionEndpoint = RegionEndpoint.GetBySystemName(region)
-    };
-
-    var credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
-    return new AmazonS3Client(credentials, config);
-});
-
-builder.Services.AddSingleton<IAmazonTextract>(sp =>
-{
-    var config = new AmazonTextractConfig
-    {
-        RegionEndpoint = RegionEndpoint.GetBySystemName(region)
-    };
-
-    var credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
-    return new AmazonTextractClient(credentials, config);
-});
 builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITransactionDocumentService, TransactionDocumentService>();
-builder.Services.AddScoped<Is3Service, S3Service>();
+builder.Services.AddScoped<Is3Service, NoOpS3Service>();
 builder.Services.AddScoped<ITransactionDocumentRepository, TransactionDocumentRepository>();
 builder.Services.AddScoped<IExpenseAndIncomeRepository, ExpenseAndIncomeRepository>();
 builder.Services.AddScoped<IExpenseAndIncomeService, ExpenseAndIncomeService>();
@@ -129,6 +134,14 @@ builder.Services.AddControllers()
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+//email
+builder.Services.AddHttpClient<ResendClient>();
+builder.Services.Configure<ResendClientOptions>(options =>
+{
+    options.ApiToken = builder.Configuration["Resend:ApiKey"]!;
+});
+builder.Services.AddTransient<IResend, ResendClient>();
 
 var app = builder.Build();
 

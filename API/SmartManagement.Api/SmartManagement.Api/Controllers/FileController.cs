@@ -59,7 +59,7 @@ namespace SmartManagement.Api.Controllers
             try
             {
                 await _transactionDocumentService.UpdateTransactionDocumentAsync(transactionDocument);
-                return Ok("Successful update"); 
+                return Ok("Successful update");
             }
             catch (Exception ex)
             {

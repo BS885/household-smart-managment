@@ -16,7 +16,7 @@ namespace SmartManagement.Api.Controllers
     {
         private readonly IUserService _userService;
         private readonly ILogger<UserController> _logger;
-        
+
         public UserController(IUserService userService, ILogger<UserController> logger)
         {
 
@@ -62,7 +62,7 @@ namespace SmartManagement.Api.Controllers
 
         [Authorize(Policy = "Roles.Permission")]
         [HttpPut("{userId}/role")]
-        public async Task<IActionResult> UpdateUserRole([FromBody] UpdateUserRoleDto request,int userId)
+        public async Task<IActionResult> UpdateUserRole([FromBody] UpdateUserRoleDto request, int userId)
         {
             _logger.LogInformation($"enter UpdateUserRole {userId}");
             try

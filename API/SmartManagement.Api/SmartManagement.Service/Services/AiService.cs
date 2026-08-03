@@ -1,105 +1,4 @@
-﻿//using Amazon.Runtime;
-//using Microsoft.Extensions.Configuration;
-//using SmartManagement.Core.Repositories;
-//using SmartManagement.Core.services;
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Net.Http;
-//using System.Net.Http.Headers;
-//using System.Text;
-//using System.Text.Json;
-//using System.Threading.Tasks;
-
-
-//namespace SmartManagement.Service.Services
-//{
-//    public class AiService : IAiService
-//    {
-//        private readonly HttpClient _httpClient;
-//        private readonly string _apiKey;
-//        private readonly ICategoryService _categoryService;
-
-//        public AiService(IConfiguration configuration, ICategoryService categoryService)
-//        {
-//            _httpClient = new HttpClient();
-//            _apiKey = configuration["ApiSettings:ApiKey"];
-//            if (string.IsNullOrWhiteSpace(_apiKey))
-//            {
-//                Console.WriteLine("error  with ApiSettings:ApiKey");
-//                throw new ArgumentNullException(nameof(_apiKey));
-//            }
-//            _categoryService = categoryService;
-//        }
-
-//        public async Task<string> GetCategoryFromDescription(string description, string type)
-//        {
-//            var categoryList = await _categoryService.GetAllCategoriesListNameAsync(type);
-
-//            var url = "https://openrouter.ai/api/v1/chat/completions";
-
-//            var body = new
-//            {
-//                model = "openrouter/free",
-//                messages = new[]
-//                {
-//                    new {
-//                        role = "system",
-//                        content = "אתה עוזר קטלוג. ענה אך ורק בשם קטגוריה אחד או שניים מהרשימה הנתונה. אל תסביר, אל תוסיף כלום. החזר את שם הקטגוריה בלבד."
-//                    },
-//                     new { role = "user", content =
-//                        $"This is a description of an {type}: \"{description}\". " +
-//                        $"From the following list of Hebrew categories: {string.Join(", ", categoryList)} " +
-//                        $"— respond **only** with the most fitting category name from the list, " +
-//                        $"in Hebrew, without any explanation, and no more than two words. Return only the category name." }
-//                }
-//            };
-
-//            var requestJson = JsonSerializer.Serialize(body);
-//            var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
-
-//            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
-
-//            try
-//            {
-//                var response = await _httpClient.PostAsync(url, content);
-//                response.EnsureSuccessStatusCode();
-
-//                var responseString = await response.Content.ReadAsStringAsync();
-//                var responseLines = responseString.Split('\n');
-//                var lastLine = responseLines.LastOrDefault(line => !string.IsNullOrWhiteSpace(line));
-//                 lastLine?.Trim();
-//                string category = ExtractCleanContent(lastLine);
-//                Console.WriteLine("category after ExtractCleanContent " + category);
-//                return category;
-//            }
-//            catch (Exception ex)
-//            {
-//                throw new Exception($"Error communicating with OpenRouter API: {ex.Message}");
-//            }
-//        }
-
-//        private string ExtractCleanContent(string responseString)
-//        {
-//            using JsonDocument doc = JsonDocument.Parse(responseString);
-//            var root = doc.RootElement;
-
-//            var content = root
-//                .GetProperty("choices")[0]
-//                .GetProperty("message")
-//                .GetProperty("content")
-//                .GetString();
-
-//            var lines = content.Split('\n')
-//                       .Where(l => !string.IsNullOrWhiteSpace(l))
-//                       .ToList();
-
-//            return lines.Last().Trim();
-//        }
-//    }
-//}
-
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
@@ -112,6 +11,7 @@ namespace SmartManagement.Service.Services
         private readonly HttpClient _httpClient;
         private readonly string _apiKey;
         private readonly string _apiUrl;
+        private readonly string _model;
         private readonly ICategoryService _categoryService;
 
         public AiService(
@@ -120,13 +20,15 @@ namespace SmartManagement.Service.Services
             ICategoryService categoryService)
         {
             _httpClient = httpClientFactory.CreateClient();
-            _apiKey = configuration["ApiSettings:ApiKey"];
-            _apiUrl = configuration["ApiSettings:ApiUrl"];
+            _apiKey = configuration["AISettings:ApiKey"] ?? string.Empty;
+            _apiUrl = configuration["AISettings:ApiUrl"] ?? string.Empty;
+            _model = configuration["AISettings:Model"] ?? string.Empty;
             _categoryService = categoryService;
 
-            if (string.IsNullOrWhiteSpace(_apiKey) || string.IsNullOrWhiteSpace(_apiUrl))
+            if (string.IsNullOrWhiteSpace(_apiKey) || string.IsNullOrWhiteSpace(_apiUrl) || string.IsNullOrWhiteSpace(_model))
             {
-                throw new ArgumentException("API key or URL is missing in configuration.");
+                Console.WriteLine($"API key: {_apiKey} ,URL: {_apiUrl} ,model: {_model} ");
+                throw new ArgumentException("AI configuration is missing required values (API key, URL, or model).");
             }
         }
 
@@ -136,9 +38,9 @@ namespace SmartManagement.Service.Services
 
             var body = new
             {
-                model = "openai/gpt-oss-120b:free",
+                model = _model,
                 messages = new[]
-                {
+         {
                     new {
                         role = "system",
                         content = "אתה עוזר קטלוג. ענה אך ורק בשם קטגוריה אחד או שניים מהרשימה הנתונה. אל תסביר, אל תוסיף כלום. החזר את שם הקטגוריה בלבד."
@@ -157,12 +59,16 @@ namespace SmartManagement.Service.Services
             var requestJson = JsonSerializer.Serialize(body);
             var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
+            var request = new HttpRequestMessage(HttpMethod.Post, _apiUrl)
+            {
+                Content = content
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
 
-try
-{
-    var response = await _httpClient.PostAsync(_apiUrl, content);
-     response.EnsureSuccessStatusCode();
+            try
+            {
+                var response = await _httpClient.SendAsync(request);
+                response.EnsureSuccessStatusCode();
 
                 var responseString = await response.Content.ReadAsStringAsync();
                 var trimmedResponse = responseString.Trim();
@@ -176,8 +82,7 @@ try
             }
             catch (Exception ex)
             {
-                // אפשר להרחיב טיפול שגיאות/לוגים כאן
-                throw new Exception($"Error communicating with OpenRouter API: {ex.Message}");
+                throw new Exception($"Error communicating with AI API: {ex.Message}");
             }
         }
 
@@ -194,13 +99,18 @@ try
                 throw new Exception("Unexpected response format from AI.");
             }
 
-            string content = contentElement.GetString();
+            string? content = contentElement.GetString();
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                throw new Exception("AI response content was empty.");
+            }
+
             var lines = content
                 .Split('\n')
                 .Where(line => !string.IsNullOrWhiteSpace(line))
                 .ToList();
 
-            return lines.Last().Trim();
+            return lines.LastOrDefault()?.Trim() ?? string.Empty;
         }
     }
 }

@@ -17,7 +17,7 @@ namespace SmartManagement.Api.Controllers
         private readonly IUserService _userService;
         private readonly IAiService _aiService;
 
-        public IncomesController(IExpenseAndIncomeService expenseService, Is3Service S3FileService, IUserService userService,IAiService aiService)
+        public IncomesController(IExpenseAndIncomeService expenseService, Is3Service S3FileService, IUserService userService, IAiService aiService)
         {
             _expenseService = expenseService;
             _userService = userService;

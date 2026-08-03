@@ -18,7 +18,7 @@ namespace SmartManagement.Api.Controllers
 
         [HttpGet("upload-url")]
         public async Task<IActionResult> GetUploadUrl([FromQuery] string fileName, [FromQuery] string contentType, [FromQuery] string s3Key)
-            {
+        {
             try
             {
                 // בדיקה אם שם הקובץ או סוג הקובץ לא נמסרו

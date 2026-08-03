@@ -179,7 +179,7 @@ namespace SmartManagement.Api.Controllers
             {
                 Console.WriteLine("expenses by-date-category-user " + request.StartDate);
                 var userId = _userService.GetUserIdFromToken(User);
-                
+
                 var result = await _expenseService.GetTransactionsByDateCategoryAndUserAsync(request.StartDate, request.EndDate, int.Parse(userId), TransactionType.UnFixedExpense, request.CategoryName);
                 return Ok(result);
             }
