@@ -13,7 +13,7 @@ namespace SmartManagement.Core.Repositories
     {
         Task<User> GetUserByEmailAsync(string email);
 
-        void AddUser(User user);
+        Task AddUser(User user);
 
         Task<User> GetUserById(int id);
 

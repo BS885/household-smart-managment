@@ -37,12 +37,12 @@ namespace SmartManagement.Data.Repositories
             return user;
         }
 
-        public void AddUser(User user)
+        public async Task AddUser(User user)
         {
 
             _context.Users.Add(user);
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateUserAsync(User user)

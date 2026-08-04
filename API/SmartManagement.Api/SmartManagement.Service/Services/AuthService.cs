@@ -50,7 +50,7 @@ namespace SmartManagement.Service.Services
             {
                 var loginResult = _mapper.Map<LoginResult>(user);
                 loginResult.Token = GenerateJwtToken(user);
-                _userRepository.UpdateUserLogin(user);
+                await _userRepository.UpdateUserLogin(user);
                 return loginResult;
             }
             if (user == null)
@@ -93,7 +93,7 @@ namespace SmartManagement.Service.Services
             user.Roles = new List<Role> { role };
 
             // שמירת המשתמש במסד הנתונים
-            _userRepository.AddUser(user);
+            await _userRepository.AddUser(user);
             _logger.LogInformation("Added user with ID {UserId} and Role {RoleName}", user.UserId, roleName);
 
             return user;

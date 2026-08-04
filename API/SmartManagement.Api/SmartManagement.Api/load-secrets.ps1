@@ -1,4 +1,4 @@
-##.\load-secrets.ps1
+## .\load-secrets.ps1
 ## dotnet user-secrets list
 $envFile = ".env"
 
