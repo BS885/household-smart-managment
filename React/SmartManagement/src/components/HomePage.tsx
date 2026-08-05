@@ -3,6 +3,7 @@ import { AttachMoney as MoneyIcon, TrendingUp as TrendingUpIcon, Receipt as Rece
 import { theme } from '../Style/Theme';
 import Login from './Auth/Login';
 import { useNavigate } from 'react-router-dom';
+import logo from '../assets/logo.png';
 
 
 // סגנון לכרטיסי תכונות
@@ -49,7 +50,7 @@ const HomePage = () => {
                 משק בית מאוזן
               </Typography>
               <Box component="img"
-                src={"../../public/logo.png"}
+                src={logo}
                 alt="logo"
                 sx={{
                   height: 40,

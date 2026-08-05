@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 import { Container } from "@mui/material";
 
+
 const AppLayout = () => {
   const user = useSelector((state: RootState) => state.auth.user); // או state.auth.token
 
