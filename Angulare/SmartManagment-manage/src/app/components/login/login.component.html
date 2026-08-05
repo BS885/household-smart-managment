@@ -21,9 +21,9 @@
                     <div class="password-input-container">
                         <input id="password" name="password" [(ngModel)]="password" class="mat-input-element"
                             [type]="showPassword ? 'text' : 'password'" required minlength="6"
-                            #passwordInput="ngModel" /> <button type="button" (click)="showPassword = !showPassword"
-                            aria-label="הצג/הסתר סיסמה">
-                            <span mat-icon class="visibility">visibility</span>
+                            #passwordInput="ngModel" /> <button type="button" class="visibility"
+                            (click)="showPassword = !showPassword" aria-label="הצג/הסתר סיסמה">
+                            <i class="fas" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
                         </button>
 
                     </div>
