@@ -2,7 +2,7 @@
 
 מערכת ניהול חכמה למשק הבית – כל מה שצריך כדי לנהל הוצאות והכנסות, בקלות וביעילות.
 
-🌐 [כניסה לאפליקציה >>](https://household-smart-managment.onrender.com)
+🌐 [כניסה לאפליקציה >>(https://smarthousehold.online/)
 
 ---
 
